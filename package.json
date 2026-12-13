@@ -1,0 +1,29 @@
+{
+  "name": "isomorphic-keyboard",
+  "version": "1.0.0",
+  "description": "A random pang of inspiration struck me so I decided to just make this isomorphic keyboard for 12edo.",
+  "homepage": "https://github.com/SuperAuguste/isomorphic-keyboard#readme",
+  "bugs": {
+    "url": "https://github.com/SuperAuguste/isomorphic-keyboard/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SuperAuguste/isomorphic-keyboard.git"
+  },
+  "license": "MIT",
+  "author": "Auguste Rame",
+  "type": "module",
+  "main": "index.mjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@starfederation/datastar-sdk": "^1.0.0",
+    "express": "^5.3.0",
+    "osc-min": "^2.1.2",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6"
+  }
+}
