@@ -35,7 +35,7 @@ class Tuning {
 
         return new Tuning(
             context?.unisonFrequency?.toHertz() ?? 440.0,
-            scale.map(_ => (new Degree(_.toString(), _.value.valueOf()))),
+            scale.map(_ => (new Degree(_.label || _.toString(), _.value.valueOf()))),
         );
     }
 }
@@ -90,7 +90,11 @@ class Layout {
     ) {
         this.midiKeyIndexes = new Array(rows);
         
-        let rowOffset = center / 2;
+        let rowOffset = Math.ceil(
+            center
+            - columns * nextColumnOffset / 2
+            - (rows / 2) * (evenRowOffset + oddRowOffset) / 2
+        );
         for (let rowIndex = rows - 1; rowIndex >= 0; rowIndex--) {
             let offset = rowOffset;
             
@@ -106,6 +110,10 @@ class Layout {
     }
 }
 
+// const tuning = Tuning.parseFromSonicWeave("tet(31)");
+// const midiKeys = new MidiKeys(tuning);
+// const layout = new Layout(13, 18, 5);
+
 // const tuning = Tuning.parseFromSonicWeave("tet(12)");
 // const midiKeys = new MidiKeys(tuning);
 // const layout = new Layout(5, 7, 2);
@@ -117,6 +125,21 @@ class Layout {
 const tuning = Tuning.parseFromSonicWeave("tet(7)");
 const midiKeys = new MidiKeys(tuning);
 const layout = new Layout(2, 5, 3);
+
+// const tuning = Tuning.parseFromSonicWeave("tet(9)");
+// const midiKeys = new MidiKeys(tuning);
+// const layout = new Layout(4, 5, 1);
+
+// const tuning = Tuning.parseFromSonicWeave(`
+//     2\\11
+//     4\\11
+//     5\\11
+//     7\\11
+//     9\\11
+//     11\\11
+// `);
+// const midiKeys = new MidiKeys(tuning);
+// const layout = new Layout(3, 3, 1);
 
 class Buffers {
     bufferIndex: number = 0
@@ -258,14 +281,14 @@ async function updateActiveMidiKeyIndexes() {
     const newlyOnMidiKeyIndexes = activeMidiKeyIndexes.difference(oldActiveMidiKeyIndexes);
     const newlyOffMidiKeyIndexes = oldActiveMidiKeyIndexes.difference(activeMidiKeyIndexes);
 
+    for (const midiKeyIndex of newlyOffMidiKeyIndexes) {
+        buffers.noteOff(midiKeyIndex);
+    }
+
     for (const midiKeyIndex of newlyOnMidiKeyIndexes) {
         if (!buffers.noteOn(midiKeys, midiKeyIndex)) {
             activeMidiKeyIndexes.delete(midiKeyIndex);
         }
-    }
-
-    for (const midiKeyIndex of newlyOffMidiKeyIndexes) {
-        buffers.noteOff(midiKeyIndex);
     }
 
     activeMidiKeyIndexesArray = new Array(128).fill(false);

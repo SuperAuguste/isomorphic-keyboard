@@ -89,15 +89,38 @@
                 font-size: 0.5em;
             }
         }
+
+        #config {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 100;
+
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+
+            padding: 2em;
+            gap: 2em;
+
+            button {
+                border: none;
+                border-radius: 1000px;
+                appearance: none;
+                font-size: 8em;
+                cursor: pointer;
+                background: none;
+            }
+        }
     </style>
 </head>
-<body data-signals:_meow="" data-signals:client-id="'<%= Math.random().toString(36).replace("0.", "") %>'" data-init="@post('/cqrs')">
-    <span data-text="$_meow" style="position: fixed;
-    top: 10px;
-    left: 10px;
-    z-index: 10;
-    font-size: 5em;
-    background: white;"></span>
+<body data-signals:client-id="'<%= Math.random().toString(36).replace("0.", "") %>'" data-init="@post('/cqrs')">
+    <div id="config">
+        <button>⚙️</button>
+
+        <textarea rows="10" cols="30"></textarea>
+    </div>
+
     <div id="grid"
         data-signals="{
             pointersToMidiKeyIndex: {},
@@ -119,7 +142,7 @@
 
         data-on:pointermove="
             const key = document.elementFromPoint(evt.clientX, evt.clientY);
-            if (key.classList.contains('key') && evt.buttons !== 0 && key.hasAttribute('data-midi-key-index')) {
+            if (key && key.classList.contains('key') && evt.buttons !== 0 && key.hasAttribute('data-midi-key-index')) {
                 $pointersToMidiKeyIndex[evt.pointerId] = key.getAttribute('data-midi-key-index');
             }
         "
@@ -139,60 +162,5 @@
             </div>
         <% } %>
     </div>
-
-    <!-- <script>
-        const root = 440;
-        const edo = 12;
-        const grid = document.getElementById("grid");
-
-        const rowCount = 30;
-        const columnCount = 30;
-
-        const mod = (n, d) => ((n % d) + d) % d;
-
-        let hues = [0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220];
-
-        for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
-            const rowStart = (-edo*2) + (rowIndex % 2 === 0 ?
-                (15 - rowIndex) * 6
-                :
-                (15 - rowIndex + 1) * 6 - 5
-            );
-
-            let row = document.createElement("div");
-            row.classList.add("row");
-
-            for (let keyInRowIndex = 0; keyInRowIndex < columnCount; keyInRowIndex++) {
-                let key = document.createElement("div");
-                key.classList.add("key");
-
-                const absoluteEdostep = rowStart + keyInRowIndex * 2;
-                const edostep = mod(absoluteEdostep, edo);
-                const octave = Math.floor(absoluteEdostep / 12);
-
-                key.innerHTML = `<span>${edostep}<sub>${octave}</sub></span>`;
-
-                key.setAttribute("data-midi-key", absoluteEdostep);
-
-                // key.setAttribute("data-class:active", `$edostep${absoluteEdostep}`);
-                // key.setAttribute("data-class:active", `$_activeKeysSet.has(${absoluteEdostep})`);
-
-                // key.setAttribute("data-on:mousedown", `@get('/note-on/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-                // key.setAttribute("data-on:mouseup", `@get('/note-off/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-                // key.setAttribute("data-on:mouseenter", `if (evt.buttons !== 0) @get('/note-on/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-                // key.setAttribute("data-on:mouseleave", `@get('/note-off/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-
-                // key.setAttribute("data-on:touchstart", `@get('/note-on/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-                // key.setAttribute("data-on:touchend", `@get('/note-off/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-                // key.setAttribute("data-on:touchcancel", `@get('/note-off/${absoluteEdostep}', {filterSignals: {include: /a^/}})`);
-
-                key.style.setProperty("--hue", `${hues[octave + 5]}`);
-
-                row.appendChild(key);
-            }
-
-            grid.appendChild(row);
-        }
-    </script> -->
 </body>
 </html>
